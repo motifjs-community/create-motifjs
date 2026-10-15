@@ -1,0 +1,8 @@
+---
+description: MotifJS rules for this project
+alwaysApply: true
+---
+
+Read AGENTS.md at the repository root before writing or changing any MotifJS code.
+MotifJS is not React, Vue or Solid: `view()` runs once, there is no re-render,
+and JSX compiles to fine-grained bindings via @motifx/compiler.

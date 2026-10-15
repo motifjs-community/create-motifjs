@@ -1,0 +1,13 @@
+{
+  "name": "{{name}}",
+  "private": true,
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@motifx/core": "{{motifxVersion}}"
+  },
+  "devDependencies": {
+    "vite": "^8.3.2"
+  }
+}

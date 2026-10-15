@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "templates": [
+    {
+      "name": "starter",
+      "title": "Starter",
+      "description": "A complete notes app on the MotifJS design system: folders, editing in place, search, settings",
+      "minCli": "0.1.0"
+    }
+  ]
+}

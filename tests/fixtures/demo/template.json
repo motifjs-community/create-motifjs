@@ -1,0 +1,26 @@
+{
+  "name": "demo",
+  "title": "Demo",
+  "description": "Fixture for the scaffolder tests",
+  "styles": ["jsx", "imperative"],
+  "languages": ["ts", "js"],
+  "options": [
+    { "id": "router", "message": "Add routing?", "type": "confirm", "default": true },
+    {
+      "id": "theme",
+      "message": "Theme",
+      "type": "select",
+      "choices": [
+        { "value": "light", "label": "Light" },
+        { "value": "dark", "label": "Dark" }
+      ],
+      "default": "light"
+    }
+  ],
+  "rules": [
+    { "when": "!ai", "exclude": ["AGENTS.md", ".cursor"] },
+    { "when": "devtools", "devDependencies": { "@motifx-community/devtools": "^0.2.0" } },
+    { "when": "!router", "exclude": ["src/routes.ts"] },
+    { "when": "theme=dark", "scripts": { "theme": "echo dark" } }
+  ]
+}

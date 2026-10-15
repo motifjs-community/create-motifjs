@@ -1,0 +1,60 @@
+{
+  "name": "create-motifjs",
+  "version": "0.1.0",
+  "description": "Scaffolder for MotifJS (@motifx/core) projects: JSX or imperative, TypeScript or JavaScript, with optional agent docs and DevTools",
+  "keywords": [
+    "motifjs",
+    "motifx",
+    "motif",
+    "create",
+    "scaffold",
+    "cli",
+    "vite"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/motifjs-community/create-motifjs"
+  },
+  "homepage": "https://motifjs.com/docs/create-motifjs",
+  "bugs": {
+    "url": "https://github.com/motifjs-community/create-motifjs/issues"
+  },
+  "type": "module",
+  "bin": {
+    "create-motifjs": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch",
+    "test": "vitest run",
+    "test:it": "node scripts/run-integration.mjs",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && node scripts/generate-js.mjs --check && npm test && npm run build",
+    "prepublishOnly": "npm run check",
+    "generate:js": "node scripts/generate-js.mjs",
+    "playground": "npm run build && node scripts/playground.mjs"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.8.1",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-syntax-decorators": "^7.29.7",
+    "@babel/preset-typescript": "^7.29.7",
+    "@types/node": "^24.19.1",
+    "prettier": "^3.9.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  }
+}

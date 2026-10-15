@@ -1,0 +1,30 @@
+{
+  "name": "{{name}}",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "motif-lint",
+    "check": "{{pmRun}} typecheck && {{pmRun}} lint && {{pmRun}} test && {{pmRun}} build"
+  },
+  "dependencies": {
+    "@motifx-community/design-system": "^0.1.0",
+    "@motifx/core": "{{motifxVersion}}"
+  },
+  "devDependencies": {
+    "@motifx/compiler": "{{motifxVersion}}",
+    "@types/node": "^24.19.1",
+    "jsdom": "^30.1.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2",
+    "vitest": "^5.0.3"
+  }
+}

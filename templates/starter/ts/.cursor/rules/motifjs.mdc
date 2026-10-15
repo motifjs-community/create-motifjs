@@ -1,0 +1,9 @@
+---
+description: MotifJS rules for this project
+alwaysApply: true
+---
+
+Read AGENTS.md at the repository root before writing or changing any code.
+This project uses no JSX: components are built with the MotifJS API
+(`new Component(tag)`, `controls.add`, `bindings.*`). There is no re-render;
+live values are bindings. Services come from DI, never from arguments.

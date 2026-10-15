@@ -1,0 +1,778 @@
+/* App styles on the MotifJS design system.
+   Order in main.ts: '@motifx-community/design-system/styles.css' first (reset, fonts, tokens,
+   themes, user preferences, base styles), then this file. Every color, size, radius, font and
+   duration here is a --mx-* token, so the app follows the theme (data-theme), the density
+   (data-density) and the user's preferences without any code. Un-layered on purpose: it wins over
+   the packages' @layer rules.
+
+   Layout: a three-pane notes app (sidebar · list · editor), the panes stepping up through the
+   design system's surfaces (layer → card → surface) over the canvas; matte, no shadows; data in
+   mono. Below 64rem the sidebar becomes a top bar; below 40rem one pane shows at a time.
+
+   Markup this file styles (MainLayout and the pages):
+   .app[data-layout="notes|page"][data-pane="list|detail"]  the layout root; the layout writes both attributes
+     aside.side      a.brand > .brand__mark · .side__group > h2.side__label + nav.nav > a(.active) > .badge
+                     · .side__foot > .status > .status__dot
+     section.list    .list__head > h2 + button.accent.button--sm · .search > input + kbd
+                     · .rows > a.row(.active, .untitled) > b > (.pin) + span · time · p · p.list__empty
+     main.detail     .toolbar > a.only-narrow (back to the list) · .toolbar__spacer · buttons · .confirm
+                     · .editor > input.editor__title · .meta > span(.saved) · textarea.editor__body
+                     · .placeholder > p + .button
+                     · .page > h1 · p.lead · .section > h2 + .setting > .setting__text + .seg > button[aria-pressed]
+   Controls: button / .button (pressable), .accent, .ghost, .danger (.danger.accent for the confirmed
+   delete), .button--sm; fields: input, textarea. Nav links get .active from RouterLink's activeClass. */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* ---- the three panes --------------------------------------------------- */
+
+.app {
+  display: grid;
+  grid-template-columns: 14rem 20rem minmax(0, 1fr);
+  min-block-size: 100dvh;
+  background-color: var(--mx-color-bg-canvas);
+}
+
+.app[data-layout='page'] {
+  grid-template-columns: 14rem minmax(0, 1fr);
+}
+
+.app[data-layout='page'] .list {
+  display: none;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mx-space-5);
+  min-inline-size: 0;
+  padding-block: var(--mx-space-3) var(--mx-space-4);
+  padding-inline: var(--mx-space-3);
+  background-color: var(--mx-color-bg-layer);
+  border-inline-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background-color: var(--mx-color-bg-card);
+  border-inline-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background-color: var(--mx-color-bg-surface);
+}
+
+/* ---- sidebar ----------------------------------------------------------- */
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-block-size: var(--mx-control-height-md);
+  padding-inline: var(--mx-space-2);
+  color: var(--mx-color-fg-primary);
+  text-decoration: none;
+  font-family: var(--mx-font-family-display);
+  font-stretch: calc(var(--mx-font-width-display) * 1%);
+  font-weight: var(--mx-font-weight-medium);
+}
+
+/* The mark, inline SVG: the text colour, with the top half in the accent. */
+.brand__mark {
+  inline-size: var(--mx-icon-size-md);
+  block-size: var(--mx-icon-size-md);
+  fill: currentColor;
+}
+
+.brand__mark-accent {
+  fill: var(--mx-color-accent-solid);
+}
+
+.side__group {
+  display: grid;
+  gap: var(--mx-space-1);
+}
+
+/* Group labels: the narrow cut of the sans, small caps-like, quiet. */
+.side__label,
+.section > h2 {
+  margin: 0;
+  padding-inline: var(--mx-space-2);
+  color: var(--mx-color-fg-tertiary);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  font-weight: var(--mx-font-weight-medium);
+  font-stretch: calc(var(--mx-font-width-dense) * 1%);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav {
+  display: grid;
+  gap: var(--mx-space-1);
+}
+
+.nav a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-2);
+  min-block-size: var(--mx-control-height-sm);
+  padding-inline: var(--mx-space-2);
+  border-radius: var(--mx-radius-md);
+  color: var(--mx-color-fg-secondary);
+  font-weight: var(--mx-font-weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
+    color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
+}
+
+.nav a:hover {
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-fill-subtle-secondary);
+}
+
+.nav a.active {
+  color: var(--mx-color-accent-fg);
+  background-color: var(--mx-color-accent-subtle);
+}
+
+.badge {
+  color: var(--mx-color-fg-tertiary);
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav a.active .badge {
+  color: var(--mx-color-accent-fg);
+}
+
+.side__foot {
+  display: grid;
+  gap: var(--mx-space-3);
+  margin-block-start: auto;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  padding-inline: var(--mx-space-2);
+  color: var(--mx-color-fg-tertiary);
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+}
+
+.status__dot {
+  inline-size: var(--mx-space-2);
+  block-size: var(--mx-space-2);
+  border-radius: var(--mx-radius-full);
+  background-color: var(--mx-color-accent-solid);
+}
+
+/* ---- list pane ---------------------------------------------------------- */
+
+.list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-2);
+  min-block-size: var(--mx-bar-height);
+  padding-block: var(--mx-space-1);
+  padding-inline: var(--mx-space-4) var(--mx-space-3);
+}
+
+.list__head h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--mx-font-size-body);
+  line-height: var(--mx-font-line-body);
+  font-weight: var(--mx-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search {
+  position: relative;
+  margin-block: 0 var(--mx-space-2);
+  margin-inline: var(--mx-space-3);
+}
+
+.search input {
+  padding-inline-end: var(--mx-space-10);
+}
+
+.search kbd {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--mx-space-2);
+  translate: 0 -50%;
+  padding-inline: var(--mx-space-1);
+  border: var(--mx-border-width-1) solid var(--mx-color-stroke-control-default);
+  border-radius: var(--mx-radius-sm);
+  color: var(--mx-color-fg-tertiary);
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  pointer-events: none;
+}
+
+.rows {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--mx-space-3);
+  row-gap: var(--mx-space-1);
+  padding-block: var(--mx-space-3);
+  padding-inline: var(--mx-space-4);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+  color: var(--mx-color-fg-primary);
+  text-decoration: none;
+  transition: background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
+}
+
+.row:hover {
+  background-color: var(--mx-color-bg-surface);
+}
+
+.row.active {
+  background-color: var(--mx-color-accent-subtle);
+}
+
+.row b {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-inline-size: 0;
+  font-weight: var(--mx-font-weight-medium);
+}
+
+.row b span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row.untitled b span {
+  color: var(--mx-color-fg-tertiary);
+  font-weight: var(--mx-font-weight-regular);
+}
+
+.row.active b {
+  color: var(--mx-color-accent-fg);
+}
+
+/* A pinned note carries a small orange dot before its title. */
+.pin {
+  flex: none;
+  inline-size: var(--mx-space-2);
+  block-size: var(--mx-space-2);
+  border-radius: var(--mx-radius-full);
+  background-color: var(--mx-color-accent-solid);
+}
+
+.row time {
+  color: var(--mx-color-fg-tertiary);
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row p {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow: hidden;
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list__empty {
+  margin: 0;
+  padding-block: var(--mx-space-8);
+  padding-inline: var(--mx-space-4);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+  color: var(--mx-color-fg-secondary);
+  text-align: center;
+}
+
+/* ---- detail pane ------------------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mx-space-2);
+  min-block-size: var(--mx-bar-height);
+  padding-block: var(--mx-space-1);
+  padding-inline: var(--mx-space-3) var(--mx-space-4);
+  background-color: var(--mx-color-bg-bar);
+  border-block-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.toolbar__spacer {
+  flex: 1;
+}
+
+/* The inline confirmation that replaces a dialog: a question and two choices. */
+.confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--mx-space-2);
+  padding-inline-start: var(--mx-space-2);
+  color: var(--mx-color-danger-fg);
+  font-weight: var(--mx-font-weight-medium);
+}
+
+/* The back link to the list exists only when one pane is shown at a time. */
+.detail .only-narrow {
+  display: none;
+}
+
+/* The editor: a title field and a body field that look like a page, not a form. */
+.editor {
+  display: grid;
+  gap: var(--mx-space-3);
+  max-inline-size: 72ch;
+  padding-block: var(--mx-space-6) var(--mx-space-12);
+  padding-inline: var(--mx-space-6);
+}
+
+.editor__title,
+.editor__body {
+  inline-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--mx-color-fg-primary);
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  resize: none;
+}
+
+.editor__title {
+  font-family: var(--mx-font-family-display);
+  font-stretch: calc(var(--mx-font-width-display) * 1%);
+  font-size: var(--mx-font-size-title);
+  line-height: var(--mx-font-line-title);
+  font-weight: var(--mx-font-weight-medium);
+}
+
+.editor__body {
+  max-inline-size: 65ch;
+  font-size: var(--mx-font-size-body-large);
+  line-height: var(--mx-font-line-body-large);
+  overflow: hidden;
+}
+
+.editor__title::placeholder,
+.editor__body::placeholder {
+  color: var(--mx-color-fg-tertiary);
+}
+
+.editor__title:hover,
+.editor__body:hover {
+  border-color: transparent;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mx-space-3);
+  color: var(--mx-color-fg-tertiary);
+  font-family: var(--mx-font-family-mono);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.meta .saved {
+  color: var(--mx-color-success-fg);
+}
+
+.placeholder {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: var(--mx-space-3);
+  padding-block: var(--mx-space-12);
+  padding-inline: var(--mx-space-6);
+  color: var(--mx-color-fg-tertiary);
+  text-align: center;
+}
+
+.placeholder p {
+  margin: 0;
+}
+
+/* Content pages (Settings, 404) in the detail pane. */
+.page {
+  display: grid;
+  gap: var(--mx-space-6);
+  max-inline-size: 52rem;
+  padding-block: var(--mx-space-6) var(--mx-space-12);
+  padding-inline: var(--mx-space-6);
+}
+
+.page > h1 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  max-inline-size: 65ch;
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-body-large);
+  line-height: var(--mx-font-line-body-large);
+}
+
+.section {
+  display: grid;
+  gap: var(--mx-space-3);
+}
+
+.section > h2 {
+  padding-inline: 0;
+  color: var(--mx-color-fg-secondary);
+}
+
+.section p {
+  margin: 0;
+  max-inline-size: 65ch;
+}
+
+/* A setting: its name and help on the left, the control on the right. */
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mx-space-3);
+  padding-block: var(--mx-space-3);
+  border-block-start: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+}
+
+.setting__text {
+  display: grid;
+  gap: var(--mx-space-1);
+  min-inline-size: 0;
+}
+
+.setting__text small {
+  color: var(--mx-color-fg-secondary);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+}
+
+/* A segmented choice: one pressed button in a row. */
+.seg {
+  display: inline-flex;
+  gap: var(--mx-space-1);
+  padding: var(--mx-space-1);
+  background-color: var(--mx-color-bg-layer);
+  border-radius: var(--mx-radius-lg);
+}
+
+.seg button {
+  min-block-size: var(--mx-control-height-sm);
+  padding-inline: var(--mx-control-padding-sm);
+  color: var(--mx-color-fg-secondary);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+}
+
+.seg button:hover {
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-fill-subtle-secondary);
+}
+
+.seg button:active {
+  translate: none;
+}
+
+.seg button[aria-pressed='true'] {
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-fill-control-default);
+  border-color: var(--mx-color-stroke-control-default);
+  border-block-end-color: var(--mx-color-stroke-control-edge);
+  box-shadow: inset 0 var(--mx-border-width-1) 0 var(--mx-color-highlight-control);
+}
+
+code {
+  padding-inline: var(--mx-space-1);
+  border-radius: var(--mx-radius-sm);
+  background-color: var(--mx-color-bg-layer);
+  font-size: 0.92em;
+}
+
+/* ---- controls: the design system's pressable recipe ----------------------- */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mx-space-2);
+  min-block-size: var(--mx-control-height-md);
+  padding-block: 0;
+  padding-inline: var(--mx-control-padding-md);
+  font: inherit;
+  font-weight: var(--mx-font-weight-medium);
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-fill-control-default);
+  border: var(--mx-border-width-1) solid var(--mx-color-stroke-control-default);
+  border-block-end: var(--mx-control-edge-width) solid var(--mx-color-stroke-control-edge);
+  border-radius: var(--mx-radius-md);
+  box-shadow: inset 0 var(--mx-border-width-1) 0 var(--mx-color-highlight-control);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+  transition:
+    background-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
+    color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard),
+    translate var(--mx-motion-duration-instant) var(--mx-motion-easing-standard);
+}
+
+button:hover,
+.button:hover {
+  background-color: var(--mx-color-fill-control-secondary);
+}
+
+button:active,
+.button:active {
+  background-color: var(--mx-color-fill-control-tertiary);
+  translate: 0 var(--mx-control-press-offset);
+  box-shadow: none;
+}
+
+.button--sm {
+  min-block-size: var(--mx-control-height-sm);
+  padding-inline: var(--mx-control-padding-sm);
+  font-size: var(--mx-font-size-caption);
+  line-height: var(--mx-font-line-caption);
+}
+
+.accent {
+  color: var(--mx-color-accent-on-solid);
+  background-color: var(--mx-color-accent-solid);
+  border-color: transparent;
+  border-block-end-color: var(--mx-color-stroke-on-accent-bottom);
+}
+
+.accent:hover {
+  background-color: var(--mx-color-accent-solid-hover);
+}
+
+.accent:active {
+  background-color: var(--mx-color-accent-solid-pressed);
+}
+
+.ghost {
+  color: var(--mx-color-fg-secondary);
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ghost:hover {
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-fill-subtle-secondary);
+}
+
+.ghost:active {
+  background-color: var(--mx-color-fill-subtle-tertiary);
+  translate: none;
+}
+
+.ghost[aria-pressed='true'] {
+  color: var(--mx-color-accent-fg);
+  background-color: var(--mx-color-accent-subtle);
+}
+
+.danger {
+  color: var(--mx-color-danger-fg);
+  background-color: transparent;
+  border-color: var(--mx-color-danger-fg);
+  border-block-end-color: var(--mx-color-danger-fg);
+  box-shadow: none;
+}
+
+.danger:hover,
+.danger:active {
+  background-color: var(--mx-color-danger-subtle);
+}
+
+.danger.accent {
+  color: var(--mx-color-danger-on-solid);
+  background-color: var(--mx-color-danger-solid);
+  border-color: transparent;
+  border-block-end-color: var(--mx-color-stroke-on-accent-bottom);
+}
+
+.danger.accent:hover,
+.danger.accent:active {
+  background-color: var(--mx-color-danger-solid-hover);
+}
+
+button:disabled {
+  color: var(--mx-color-fg-disabled);
+  background-color: var(--mx-color-fill-control-disabled);
+  border-color: var(--mx-color-stroke-control-default);
+  box-shadow: none;
+  translate: none;
+}
+
+/* ---- fields --------------------------------------------------------------- */
+
+input,
+textarea {
+  inline-size: 100%;
+  min-block-size: var(--mx-control-height-md);
+  padding-block: var(--mx-space-1);
+  padding-inline: var(--mx-control-padding-md);
+  font: inherit;
+  color: var(--mx-color-fg-primary);
+  background-color: var(--mx-color-bg-surface);
+  border: var(--mx-border-width-1) solid var(--mx-color-stroke-control-secondary);
+  border-radius: var(--mx-radius-md);
+  transition: border-color var(--mx-motion-duration-fast) var(--mx-motion-easing-standard);
+}
+
+input:hover,
+textarea:hover {
+  border-color: var(--mx-color-stroke-control-strong);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--mx-color-fg-tertiary);
+}
+
+.placeholder > .button {
+  justify-self: start;
+}
+
+/* ---- narrower screens --------------------------------------------------- */
+
+/* Two panes: the sidebar becomes a top bar. */
+@media (max-width: 64rem) {
+  .app,
+  .app[data-layout='page'] {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .app[data-layout='page'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mx-space-3);
+    min-block-size: var(--mx-bar-height);
+    padding-block: var(--mx-space-1);
+    padding-inline: var(--mx-space-3);
+    background-color: var(--mx-color-bg-bar);
+    border-inline-end: 0;
+    border-block-end: var(--mx-border-width-1) solid var(--mx-color-stroke-divider);
+  }
+
+  .side__group {
+    display: contents;
+  }
+
+  .side__label {
+    display: none;
+  }
+
+  .nav {
+    display: flex;
+    gap: var(--mx-space-1);
+  }
+
+  .nav a {
+    gap: var(--mx-space-1);
+    padding-inline: var(--mx-control-padding-sm);
+  }
+
+  .side__foot {
+    display: none;
+  }
+}
+
+/* One pane at a time: list or detail, chosen by the route. */
+@media (max-width: 40rem) {
+  .app,
+  .app[data-layout='page'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app[data-pane='detail'] .list,
+  .app[data-pane='list'] .detail {
+    display: none;
+  }
+
+  .list,
+  .detail {
+    border-inline-end: 0;
+  }
+
+  .detail .only-narrow {
+    display: inline-flex;
+  }
+}
+
+/* ---- outlets ---------------------------------------------------------------- */
+
+/* The router's outlets and the folder layout's root are transparent to the grid and the flex
+   column around them, so the list, the detail and a page are laid out by .app and .detail. */
+.outlet,
+.notes {
+  display: contents;
+}
+
+/* A note page or the empty page fills the detail pane as a column. */
+.pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}

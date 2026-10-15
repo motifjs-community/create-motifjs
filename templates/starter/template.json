@@ -1,0 +1,12 @@
+{
+  "name": "starter",
+  "title": "Starter",
+  "description": "A complete notes app on the MotifJS design system: folders, editing in place, search, settings",
+  "styles": ["jsx", "imperative"],
+  "languages": ["ts", "js"],
+  "options": [],
+  "rules": [
+    { "when": "!ai", "exclude": ["AGENTS.md", "CLAUDE.md", ".cursor"] },
+    { "when": "devtools", "devDependencies": { "@motifx-community/devtools": "^0.2.0" } }
+  ]
+}

@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node scripts/generate-js.mjs --check
+      - run: npm test
+      - run: npm run build
+      - name: Package contents
+        run: npm pack --dry-run
+
+  cli-node20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: node dist/index.js app20 --offline --yes --no-git --no-install --ai
+      - run: test -f app20/package.json && test -f app20/AGENTS.md && test -f app20/.gitignore
+
+  scaffold:
+    needs: unit
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24]
+        style: [jsx, imperative]
+        lang: [ts, js]
+        pm: [npm]
+        extra: ['']
+        include:
+          - { os: ubuntu-latest, node: 22, style: jsx, lang: ts, pm: npm, extra: '--ai --devtools' }
+          - { os: ubuntu-latest, node: 22, style: jsx, lang: ts, pm: pnpm, extra: '' }
+          - { os: ubuntu-latest, node: 22, style: imperative, lang: js, pm: yarn, extra: '' }
+          - { os: ubuntu-latest, node: 22, style: jsx, lang: js, pm: bun, extra: '' }
+          - { os: windows-latest, node: 22, style: jsx, lang: ts, pm: npm, extra: '' }
+          - { os: windows-latest, node: 22, style: imperative, lang: js, pm: npm, extra: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - if: matrix.pm == 'pnpm'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - if: matrix.pm == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - run: npm ci
+      - run: npm run build
+      - run: node dist/index.js test-app --offline --style ${{ matrix.style }} --lang ${{ matrix.lang }} --pm ${{ matrix.pm }} --yes --no-git --no-install ${{ matrix.extra }}
+      - run: ${{ matrix.pm }} install
+        working-directory: test-app
+      - run: ${{ matrix.pm }} run lint
+        working-directory: test-app
+      - if: matrix.lang == 'ts'
+        run: ${{ matrix.pm }} run typecheck
+        working-directory: test-app
+      - run: ${{ matrix.pm }} run test
+        working-directory: test-app
+      - run: ${{ matrix.pm }} run build
+        working-directory: test-app

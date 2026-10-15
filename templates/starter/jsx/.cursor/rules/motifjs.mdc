@@ -1,0 +1,8 @@
+---
+description: MotifJS rules for this project
+alwaysApply: true
+---
+
+Read AGENTS.md at the repository root before writing or changing any code.
+MotifJS has no re-render: `view()` runs once and @motifx/compiler turns JSX
+into fine-grained bindings. Services come from DI, never from props.
