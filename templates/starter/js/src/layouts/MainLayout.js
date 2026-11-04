@@ -33,9 +33,7 @@ export default class MainLayout extends Component {
           this.folderLink('pinned', 'Pinned'),
           this.folderLink('archive', 'Archive'),
         ]),
-        this.group('App', 'App', [
-          motifComponent(RouterLink, { to: '/settings', activeClass: 'active', childs: [text('Settings')] }),
-        ]),
+        this.group('App', 'App', [new RouterLink({ to: '/settings', activeClass: 'active', text: 'Settings' })]),
         this.foot(),
       );
     });

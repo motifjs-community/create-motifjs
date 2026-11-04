@@ -147,6 +147,9 @@ tokens and `@if` blocks applied, so the browser updates while you edit the templ
 the same flags as the CLI (`--template`, `--style`, `--lang`, `--ai`, `--devtools`, template
 options) plus `--port` and `--no-dev`. With `--lang js` it regenerates the JavaScript projects on
 every save. Run the project's tests or `npm run check` inside the playground folder.
+`@motifx-community/design-system` and `@motifx-community/devtools` are copied from the `motifjs-design-system`
+and `motifjs-devtools` checkouts next to this repository when they are there: build them first, and delete the
+playground's `node_modules` to pick up a new build.
 
 ## Contributing
 

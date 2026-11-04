@@ -1,4 +1,4 @@
-import { Injectable, reactive } from '@motifx/core';
+import { Injectable, reactive,effect } from '@motifx/core';
 
 /** `system` follows the operating system; the rest are the design system's themes. */
 export type Theme = 'system' | 'light' | 'dark';
@@ -36,6 +36,7 @@ export class SettingsService {
 
   constructor() {
     this.apply();
+    effect(()=>{this.apply()})
   }
 
   setTheme(theme: Theme): void {

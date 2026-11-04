@@ -34,6 +34,9 @@ const sourceDir = path.join(templateDir, sourceFolder);
 const variantFolder = VARIANT_FOLDERS[lang][style];
 const target = path.join(repo, '.playground', `${templateName}-${variantFolder}`);
 const KEEP = new Set(['node_modules', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'dist']);
+// Community packages a template may need before their version is on npm: the playground links the
+// checkouts next to this repository instead.
+const LOCAL_PACKAGES = { '@motifx-community/design-system': 'motifjs-design-system', '@motifx-community/devtools': 'motifjs-devtools' };
 
 function choicesFor(manifest) {
   const choices = { lang, style, ai: args.ai ?? false, devtools: args.devtools ?? false };
@@ -50,6 +53,21 @@ function listFiles(dir, prefix = '') {
   });
 }
 
+function linkLocalPackages(dir) {
+  const file = path.join(dir, 'package.json');
+  const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let linked = false;
+  for (const field of ['dependencies', 'devDependencies']) {
+    for (const [name, folder] of Object.entries(LOCAL_PACKAGES)) {
+      const local = path.join(repo, '..', folder);
+      if (pkg[field]?.[name] === undefined || !fs.existsSync(path.join(local, 'package.json'))) continue;
+      pkg[field][name] = `file:${path.relative(target, local).split(path.sep).join('/')}`;
+      linked = true;
+    }
+  }
+  if (linked) fs.writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+}
+
 function sync() {
   if (generated) {
     const result = spawnSync(process.execPath, [path.join(repo, 'scripts', 'generate-js.mjs')], { stdio: 'pipe', encoding: 'utf8' });
@@ -59,6 +77,7 @@ function sync() {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'motif-playground-'));
   try {
     scaffoldProject({ templateDir, manifest, choices: choicesFor(manifest), targetDir: temp, tokens: tokensFor(`${templateName}-${variantFolder}`, args.pm ?? 'npm') });
+    linkLocalPackages(temp);
     const fresh = new Set(listFiles(temp));
     const changed = [];
     for (const relative of fresh) {
@@ -92,15 +111,24 @@ function stop(child) {
   else child.kill();
 }
 
+// node_modules keeps the package.json it was installed for, so a change between two runs reinstalls too.
+const installedMarker = () => path.join(target, 'node_modules', '.playground-package.json');
+
 function install() {
-  return new Promise((resolve) => run('npm', ['install', '--no-audit', '--no-fund']).on('exit', (code) => resolve(code === 0)));
+  // --install-links copies the local packages into node_modules: Vite serves no files from outside the project.
+  return new Promise((resolve) =>
+    run('npm', ['install', '--no-audit', '--no-fund', '--install-links']).on('exit', (code) => {
+      if (code === 0) fs.writeFileSync(installedMarker(), fs.readFileSync(packageFile, 'utf8'));
+      resolve(code === 0);
+    }),
+  );
 }
 
 fs.mkdirSync(target, { recursive: true });
 const first = sync();
 console.log(`Playground ${path.relative(repo, target)}: ${first.length} files written from templates/${templateName}/${sourceFolder}${generated ? ` (as ${variantFolder}/)` : ''}.`);
 const packageFile = path.join(target, 'package.json');
-let installedFor = fs.existsSync(path.join(target, 'node_modules')) ? fs.readFileSync(packageFile, 'utf8') : '';
+let installedFor = fs.existsSync(installedMarker()) ? fs.readFileSync(installedMarker(), 'utf8') : '';
 if (installedFor !== fs.readFileSync(packageFile, 'utf8')) {
   if (!(await install())) process.exit(1);
   installedFor = fs.readFileSync(packageFile, 'utf8');
