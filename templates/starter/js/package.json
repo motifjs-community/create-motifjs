@@ -15,7 +15,7 @@
     "check": "{{pmRun}} lint && {{pmRun}} test && {{pmRun}} build"
   },
   "dependencies": {
-    "@motifx-community/design-system": "^0.1.0",
+    "@motifx-community/design-system": "^0.1.0-beta.0",
     "@motifx/core": "{{motifxVersion}}"
   },
   "devDependencies": {

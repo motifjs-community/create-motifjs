@@ -7,6 +7,6 @@
   "options": [],
   "rules": [
     { "when": "!ai", "exclude": ["AGENTS.md", "CLAUDE.md", ".cursor"] },
-    { "when": "devtools", "devDependencies": { "@motifx-community/devtools": "^0.2.0" } }
+    { "when": "devtools", "devDependencies": { "@motifx-community/devtools": "^0.5.0" } }
   ]
 }
