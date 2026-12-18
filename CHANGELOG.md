@@ -4,7 +4,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-11-04
+## [0.1.0] - 2026-12-18
 
 ### Added
 
@@ -28,4 +28,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Package-manager detection from `npm_config_user_agent` (npm, pnpm, yarn, bun) and
   per-manager commands in the generated README and the printed next steps.
 - The `@motifx/*` version pinned in one place (`src/versions.ts`) and enforced across templates
-  by a test.
+  by a test. New projects get `@motifx/core` and `@motifx/compiler` 2.0.0.
