@@ -36,7 +36,7 @@
     "prepublishOnly": "npm run check"
   },
   "peerDependencies": {
-    "@motifx/core": "^1.2.0-rc.0"
+    "@motifx/core": "^2.0.0"
   },
   "devDependencies": {
     "@motifx/compiler": "{{motifxVersion}}",
